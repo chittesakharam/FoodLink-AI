@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout('Donor Dashboard - FoodLink AI', ~{::section})}">
+<section>
+    <div class="row g-4">
+        <!-- Upload Card Premium -->
+        <div class="col-md-4" data-aos="fade-right">
+            <div class="glass-card p-4 sticky-lg-top" style="top: 100px;">
+                <div class="text-center mb-3">
+                    <i class="fa-solid fa-cloud-arrow-up fa-3x text-success"></i>
+                    <h4 class="fw-bold mt-2">Upload Surplus Food</h4>
+                    <p class="text-muted small">AI will analyze freshness & quantity</p>
+                </div>
+                <hr>
+                <form action="/donor/donate" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="fa-solid fa-utensils"></i> Food
+                            Description</label>
+                        <input type="text" name="foodName" class="form-control rounded-4"
+                            placeholder="e.g., Mixed Vegetable Biryani" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"><i class="fa-solid fa-weight-hanging"></i> Approx
+                            Quantity</label>
+                        <input type="text" name="quantity" class="form-control rounded-4"
+                            placeholder="e.g., 25 meals / 5kg">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold"><i class="fa-solid fa-image"></i> Food Image</label>
+                        <input type="file" name="image" class="form-control rounded-4" accept="image/*" required>
+                        <small class="text-muted">AI vision will estimate expiry & freshness.</small>
+                    </div>
+                    <button type="submit" class="btn btn-success-modern w-100">
+                        <i class="fa-solid fa-paper-plane"></i> Submit Donation
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- History Area -->
+        <div class="col-md-8" data-aos="fade-left">
+            <div th:if="${param.success}" class="alert alert-success rounded-4 shadow-sm border-0">
+                <i class="fa-regular fa-circle-check"></i> Food donation uploaded! AI analysis complete.
+            </div>
+            <h3 class="fw-bold mb-3"><i class="fa-solid fa-clock-rotate-left"></i> My Donations</h3>
+            <div class="row g-4">
+                <div class="col-md-6" th:each="donation : ${donations}">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden glass-card">
+                        <img th:if="${donation.imageUrl != null}" th:src="${donation.imageUrl}"
+                            class="card-img-top-modern" alt="Food">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="card-title fw-bold" th:text="${donation.foodName}">Food</h5>
+                                <span class="badge rounded-pill"
+                                    th:classappend="${donation.status.name() == 'AVAILABLE' ? 'bg-success' : 'bg-secondary'}"
+                                    th:text="${donation.status}"></span>
+                            </div>
+                            <hr class="my-2">
+                            <p><i class="fa-solid fa-box"></i> <strong>AI Quantity:</strong> <span
+                                    th:text="${donation.quantity}"></span></p>
+                            <p><i class="fa-solid fa-seedling"></i> <strong>Freshness Score:</strong> <span
+                                    th:text="${donation.freshnessScore} + '%'"></span></p>
+                            <div class="progress progress-custom mb-2">
+                                <div class="progress-bar bg-success rounded-pill" role="progressbar"
+                                    th:style="'width: ' + ${donation.freshnessScore} + '%'"></div>
+                            </div>
+                            <p class="mb-0"><i class="fa-regular fa-calendar"></i> <strong>Expires:</strong> <span
+                                    th:text="${#temporals.format(donation.expiryTime, 'dd MMM yyyy HH:mm')}"></span></p>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${donations.empty}" class="col-12">
+                    <div class="alert alert-info rounded-4 text-center p-4">✨ No donations yet. Start by uploading food
+                        above!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+</html>

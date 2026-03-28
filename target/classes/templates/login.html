@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout('Login - FoodLink AI', ~{::section})}">
+<section class="d-flex align-items-center justify-content-center min-vh-75">
+    <div class="row w-100 justify-content-center" data-aos="zoom-in" data-aos-duration="800">
+        <div class="col-xl-10 col-lg-12">
+            <div class="glass-card overflow-hidden border-0 shadow-lg p-0" style="border-radius: 32px;">
+                <div class="row g-0">
+                    <!-- Image Section (Left) -->
+                    <div class="col-lg-6 d-none d-lg-block position-relative">
+                        <img src="https://images.unsplash.com/photo-1593113565214-80afcb4dd27b?auto=format&fit=crop&q=80&w=1000" 
+                             alt="FoodLink AI Mission" 
+                             class="w-100 h-100 object-fit-cover" 
+                             style="min-height: 600px;">
+                        <div class="position-absolute top-0 start-0 w-100 h-100" 
+                             style="background: linear-gradient(to bottom, rgba(10, 47, 26, 0.4), rgba(15, 76, 40, 0.85));"></div>
+                        <div class="position-absolute bottom-0 start-0 w-100 p-5 text-white">
+                            <span class="badge bg-success bg-opacity-75 text-white rounded-pill px-3 py-2 mb-3 fw-bold" style="backdrop-filter: blur(4px);">
+                                <i class="fa-solid fa-leaf"></i> Zero Waste Initiative
+                            </span>
+                            <h2 class="fw-bold display-6 mb-3 text-shadow" style="font-family: 'Outfit', sans-serif;">Transforming surplus into smiles.</h2>
+                            <p class="lead opacity-85 mb-0">Join thousands of donors and NGOs making a real difference in the community using AI-powered logistics.</p>
+                        </div>
+                    </div>
+
+                    <!-- Login Form Section (Right) -->
+                    <div class="col-lg-6 d-flex align-items-center">
+                        <div class="padding-fluid w-100 px-4 px-md-5 py-5">
+                            <div class="text-center mb-5">
+                                <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3 shadow-sm inner-shadow" style="width: 80px; height: 80px;">
+                                    <i class="fa-solid fa-seedling fa-2x"></i>
+                                </div>
+                                <h3 class="fw-bold fs-2" style="font-family: 'Outfit', sans-serif; color: #1a2e1f;">Welcome Back</h3>
+                                <p class="text-muted">Securely access your FoodLink dashboard</p>
+                            </div>
+
+                            <div th:if="${error}" class="alert alert-danger border-0 rounded-4 shadow-sm hstack gap-3 mb-4 slide-in">
+                                <i class="fa-solid fa-circle-exclamation text-danger fs-5"></i>
+                                <div><span th:text="${error}"></span></div>
+                            </div>
+                            
+                            <div th:if="${param.success}" class="alert alert-success border-0 rounded-4 shadow-sm hstack gap-3 mb-4 slide-in">
+                                <i class="fa-solid fa-check-circle text-success fs-5"></i>
+                                <div>Registration successful! Welcome to the mission.</div>
+                            </div>
+
+                            <form action="/auth/login" method="post" class="auth-form">
+                                <div class="form-floating mb-4">
+                                    <input type="email" name="email" class="form-control rounded-4 custom-input" 
+                                           id="emailInput" placeholder="hello@foodlink.com" required>
+                                    <label for="emailInput" class="text-muted"><i class="fa-regular fa-envelope me-1"></i> Email Address</label>
+                                </div>
+                                
+                                <div class="form-floating mb-4 position-relative">
+                                    <input type="password" name="password" class="form-control rounded-4 custom-input" 
+                                           id="passwordInput" placeholder="Password" required>
+                                    <label for="passwordInput" class="text-muted"><i class="fa-solid fa-lock me-1"></i> Password</label>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input text-success" type="checkbox" id="rememberMe">
+                                        <label class="form-check-label text-muted small" for="rememberMe">Remember me</label>
+                                    </div>
+                                    <a href="#" class="text-success text-decoration-none small fw-bold custom-link">Forgot password?</a>
+                                </div>
+
+                                <button type="submit" class="btn btn-success-modern w-100 py-3 mb-4 rounded-4 fw-bold fs-6 d-flex justify-content-center align-items-center gap-2 btn-login">
+                                    <span>Sign In</span> <i class="fa-solid fa-arrow-right-to-bracket transition-icon"></i>
+                                </button>
+                                
+                                <div class="position-relative mt-4 mb-4 text-center">
+                                    <hr class="text-muted opacity-25">
+                                    <span class="position-absolute top-50 start-50 translate-middle px-3 bg-white text-muted small rounded-pill">OR</span>
+                                </div>
+                                
+                                <div class="text-center mt-4">
+                                    <p class="mb-0 text-muted">New to the platform? 
+                                        <a href="/auth/register" class="text-success fw-bold text-decoration-none ms-1 custom-link border-bottom border-success border-2 pb-1">Create an account</a>
+                                    </p>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .min-vh-75 { min-height: 75vh; }
+        .padding-fluid { padding: 3rem; }
+        @media (max-width: 576px) { .padding-fluid { padding: 1.5rem !important; } }
+        
+        .text-shadow { text-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+        .inner-shadow { box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); border: 1px solid rgba(25, 135, 84, 0.2); }
+        
+        .custom-input {
+            border: 2px solid #e9ecef;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+            height: calc(3.5rem + 2px);
+            padding: 1rem 1.25rem;
+        }
+        .custom-input:focus {
+            background-color: #ffffff;
+            border-color: #198754;
+            box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.15);
+        }
+        .form-floating > label { padding: 1rem 1.25rem; }
+        
+        .custom-link { transition: color 0.2s; }
+        .custom-link:hover { color: #146c43 !important; }
+        
+        .btn-login { overflow: hidden; position: relative; z-index: 1; }
+        .btn-login::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s; z-index: -1;
+        }
+        .btn-login:hover::before { left: 100%; }
+        .btn-login:hover .transition-icon { transform: translateX(4px); }
+        .transition-icon { transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in { animation: slideInUp 0.4s ease forwards; }
+        
+        /* Apply staggered delay to form fields */
+        .auth-form > div { opacity: 0; animation: slideInUp 0.5s ease forwards; }
+        .auth-form > div:nth-child(1) { animation-delay: 0.1s; }
+        .auth-form > div:nth-child(2) { animation-delay: 0.2s; }
+        .auth-form > div:nth-child(3) { animation-delay: 0.3s; }
+        .auth-form > div:nth-child(4) { animation-delay: 0.4s; }
+        .auth-form > div:nth-child(5) { animation-delay: 0.5s; }
+        .auth-form > div:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+</section>
+</html>

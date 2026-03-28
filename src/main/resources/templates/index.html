@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout('Home - FoodLink AI', ~{::section})}">
+<section>
+    <div class="hero-section p-5 rounded-4 shadow-lg text-center" data-aos="fade-up">
+        <div class="container py-5">
+            <h1 class="display-3 fw-bold mb-3"
+                style="background: linear-gradient(125deg, #1f5a22, #3c9e40); -webkit-background-clip: text; background-clip: text; color: transparent;">
+                <i class="fa-solid fa-earth-americas me-2"></i> AI-Powered Food Redistribution
+            </h1>
+            <p class="col-md-8 mx-auto fs-5 text-secondary-emphasis">Optimize food waste management. Match surplus food
+                from hotels & events to NGOs instantly with AI tracking.</p>
+            <a href="/auth/register" class="btn btn-success-modern btn-lg mt-3 px-5 py-3 rounded-pill fw-bold shadow">
+                <i class="fa-solid fa-hand-holding-heart"></i> Join the Cause
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-5 text-center">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="glass-card p-4 h-100">
+                <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+                    <i class="fa-solid fa-camera fa-3x text-success"></i>
+                </div>
+                <h3 class="fw-bold">1. Upload</h3>
+                <p class="text-muted">Hotels or donors upload an image and details of the surplus food.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="glass-card p-4 h-100">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+                    <i class="fa-solid fa-microchip fa-3x text-primary"></i>
+                </div>
+                <h3 class="fw-bold">2. AI Analysis</h3>
+                <p class="text-muted">Our AI estimates freshness, quantity, and expiry automatically.</p>
+            </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="glass-card p-4 h-100">
+                <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+                    <i class="fa-solid fa-truck-fast fa-3x text-warning"></i>
+                </div>
+                <h3 class="fw-bold">3. Redistribution</h3>
+                <p class="text-muted">Nearby NGOs are instantly notified to pick up the food.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+</html>

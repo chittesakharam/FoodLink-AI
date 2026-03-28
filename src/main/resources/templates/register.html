@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout('Register - FoodLink AI', ~{::section})}">
+<section>
+    <div class="row justify-content-center my-4" data-aos="fade-up">
+        <div class="col-lg-8 col-md-10">
+            <div class="glass-card overflow-hidden border-0 shadow-lg rounded-4">
+                <div class="card-header border-0 bg-transparent text-center pt-5 pb-3">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3 shadow-sm" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-seedling fa-2x"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1" style="font-family: 'Outfit', sans-serif;">Join the Network</h3>
+                    <p class="text-muted">Register your organization to start making an impact.</p>
+                </div>
+
+                <div class="card-body px-4 px-md-5 pb-5 pt-0">
+                    <div th:if="${error}" class="alert alert-danger rounded-3 border-0 shadow-sm hstack gap-3 mb-4">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span th:text="${error}"></span>
+                    </div>
+
+                    <form action="/auth/register" method="post">
+                        <div class="row g-4 mb-4">
+                            <!-- Left Column: Details -->
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3 text-success fs-6"><i class="fa-regular fa-id-card me-2"></i> Organization Details</h5>
+                                
+                                <div class="form-floating mb-3">
+                                    <input type="text" name="name" id="nameInput" class="form-control rounded-3" placeholder="Organization Name" required>
+                                    <label for="nameInput" class="text-muted">Organization / Full Name</label>
+                                </div>
+                                
+                                <div class="form-floating mb-3">
+                                    <input type="email" name="email" id="emailInput" class="form-control rounded-3" placeholder="name@example.com" required>
+                                    <label for="emailInput" class="text-muted">Email Address</label>
+                                </div>
+                                
+                                <div class="form-floating mb-3">
+                                    <input type="password" name="password" id="passInput" class="form-control rounded-3" placeholder="Password" required>
+                                    <label for="passInput" class="text-muted">Password</label>
+                                </div>
+                                
+                                <div class="form-floating mb-3">
+                                    <select name="role" id="roleInput" class="form-select rounded-3 text-dark fw-bold" required>
+                                        <option value="DONOR">Donor (Hotel, Setup, Event)</option>
+                                        <option value="NGO">NGO (Shelter, Gaushala)</option>
+                                        <option value="ADMIN">System Administrator</option>
+                                    </select>
+                                    <label for="roleInput" class="text-muted">Account Type</label>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Location Map -->
+                            <div class="col-md-6">
+                                <h5 class="fw-bold mb-3 text-success fs-6"><i class="fa-solid fa-location-dot me-2"></i> Operational Location</h5>
+                                <p class="small text-muted mb-2">Drag the pin to set your exact location for AI logistics matching.</p>
+                                
+                                <div class="rounded-3 overflow-hidden shadow-sm border" style="height: 250px; background: #e9ecef; position: relative;">
+                                    <div id="map" style="width: 100%; height: 100%;"></div>
+                                </div>
+                                
+                                <!-- Hidden inputs updated by the map -->
+                                <input type="hidden" id="latInput" name="latitude" value="28.7041">
+                                <input type="hidden" id="lngInput" name="longitude" value="77.1025">
+                                
+                                <div class="d-flex justify-content-between mt-2 text-muted" style="font-size: 0.75rem;">
+                                    <span id="latDisplay">Lat: 28.7041</span>
+                                    <span id="lngDisplay">Lng: 77.1025</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="opacity-10 mb-4">
+
+                        <div class="d-grid mt-2 mb-3">
+                            <button type="submit" class="btn btn-success-modern py-3 fs-6 d-flex align-items-center justify-content-center gap-2">
+                                <i class="fa-solid fa-user-plus"></i> Create Account
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <p class="text-muted mb-0">Already an active member? 
+                            <a href="/auth/login" class="text-success fw-bold text-decoration-none border-bottom border-success border-2 pb-1">Sign In instead</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Maps script loaded asynchronously -->
+    <script th:src="@{'https://maps.googleapis.com/maps/api/js?key=' + ${googleMapsApiKey} + '&callback=initMap'}" async defer></script>
+    <script>
+        function initMap() {
+            // Default location (e.g., Delhi, India)
+            const defaultLocation = { lat: 28.7041, lng: 77.1025 };
+            
+            // Create the map
+            const map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 12,
+                center: defaultLocation,
+                mapTypeControl: false,
+                streetViewControl: false,
+                fullscreenControl: false,
+            });
+
+            // Create a draggable marker
+            const marker = new google.maps.Marker({
+                position: defaultLocation,
+                map: map,
+                draggable: true,
+                animation: google.maps.Animation.DROP,
+                title: "Your Location"
+            });
+
+            // Update hidden fields and display text when marker is dragged
+            marker.addListener("dragend", () => {
+                const position = marker.getPosition();
+                updateCoordinates(position.lat(), position.lng());
+            });
+
+            // Update marker position when clicking on the map
+            map.addListener("click", (mapsMouseEvent) => {
+                const position = mapsMouseEvent.latLng;
+                marker.setPosition(position);
+                updateCoordinates(position.lat(), position.lng());
+            });
+            
+            // Try HTML5 geolocation to zoom into the user's current city
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const pos = { lat: position.coords.latitude, lng: position.coords.longitude };
+                    map.setCenter(pos);
+                    marker.setPosition(pos);
+                    updateCoordinates(pos.lat, pos.lng);
+                });
+            }
+        }
+
+        function updateCoordinates(lat, lng) {
+            document.getElementById("latInput").value = lat;
+            document.getElementById("lngInput").value = lng;
+            document.getElementById("latDisplay").innerText = "Lat: " + lat.toFixed(4);
+            document.getElementById("lngDisplay").innerText = "Lng: " + lng.toFixed(4);
+        }
+    </script>
+</section>
+</html>

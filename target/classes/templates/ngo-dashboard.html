@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout('NGO Dashboard - FoodLink AI', ~{::section})}">
+<section>
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h2 class="text-success fw-bold"><i class="fa-solid fa-hand-holding-heart"></i> Distribution Center</h2>
+            <p class="text-muted">Discover surplus food and manage your community distributions.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <!-- Side statistics based on prompt requirement -->
+            <div class="badge bg-success bg-opacity-10 text-success border border-success p-3 rounded-4 shadow-sm hstack gap-3">
+                <i class="fa-solid fa-trophy fa-2x"></i>
+                <div class="text-start">
+                    <div class="fw-bold fs-5" th:text="${acceptedRequestsCount} + ' Successful Pickups'">0</div>
+                    <small class="opacity-75">Thank you for combating food waste!</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success border-0 shadow-sm rounded-4 mb-4">
+        <i class="fa-solid fa-circle-check"></i> Action completed successfully!
+    </div>
+    <div th:if="${param.error}" class="alert alert-danger border-0 shadow-sm rounded-4 mb-4">
+        <i class="fa-solid fa-triangle-exclamation"></i> An error occurred while processing your request. It may already exist.
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <ul class="nav nav-pills custom-pills mb-4 gap-2" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill fw-bold" id="available-tab" data-bs-toggle="tab"
+                data-bs-target="#available" type="button" role="tab" aria-controls="available"
+                aria-selected="true"><i class="fa-solid fa-magnifying-glass-location me-2"></i> Food Radar</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-bold position-relative" id="requests-tab" data-bs-toggle="tab"
+                data-bs-target="#requests" type="button" role="tab" aria-controls="requests" aria-selected="false">
+                <i class="fa-solid fa-truck-ramp-box me-2"></i> My Active Requests
+                <span class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle" th:if="${myRequests.size() > 0}">
+                    <span class="visually-hidden">New alerts</span>
+                </span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content border-0" id="myTabContent">
+        <!-- Available Tab -->
+        <div class="tab-pane fade show active" id="available" role="tabpanel" aria-labelledby="available-tab">
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <div class="col" th:each="food : ${availableDonations}">
+                    <div class="card h-100 shadow-sm glass-card border-0 rounded-4 food-item-card overflow-hidden">
+                        <div class="position-relative">
+                            <img th:if="${food.imageUrl != null}" th:src="${food.imageUrl}" class="card-img-top"
+                                alt="Food Image" style="height: 220px; object-fit: cover;">
+                            <img th:unless="${food.imageUrl != null}" src="https://images.unsplash.com/photo-1593504049359-74330189a345?auto=format&fit=crop&q=80&w=600" class="card-img-top"
+                                alt="Default Food" style="height: 220px; object-fit: cover;">
+                            <div class="position-absolute top-0 end-0 m-3 px-3 py-1 bg-success text-white rounded-pill fw-bold shadow-sm" style="backdrop-filter: blur(4px); background-color: rgba(25, 135, 84, 0.8) !important;">
+                                <i class="fa-solid fa-leaf"></i> [[${food.freshnessScore}]]% Fresh
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold text-dark mb-1" th:text="${food.foodName}"></h5>
+                            <p class="text-muted small mb-3"><i class="fa-solid fa-hand-holding-heart text-success"></i> Donor: <span
+                                    th:text="${food.donor.name}"></span></p>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-0 p-3 bg-light rounded-3">
+                                <div>
+                                    <small class="d-block text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Est. Quantity</small>
+                                    <span class="fw-bold"><i class="fa-solid fa-box text-secondary"></i> [[${food.quantity}]]</span>
+                                </div>
+                                <div class="text-end border-start ps-3">
+                                    <small class="d-block text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Safe Until</small>
+                                    <span class="fw-bold text-danger"><i class="fa-regular fa-clock"></i> [[${#temporals.format(food.expiryTime, 'HH:mm')}]]</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 px-4 pb-4 pt-0">
+                            <form th:action="@{/ngo/request/{id}(id=${food.id})}" method="post">
+                                <button type="submit" class="btn btn-success rounded-pill fw-bold w-100 py-2 shadow-sm req-btn"><i
+                                        class="fa-solid fa-bolt"></i> Claim For Distribution</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Empty State -->
+                <div th:if="${availableDonations.empty}" class="col-12 w-100">
+                    <div class="glass-card text-center p-5 rounded-4 shadow-sm border-0">
+                        <i class="fa-solid fa-satellite-dish fa-4x text-success opacity-50 mb-3"></i>
+                        <h4 class="fw-bold text-muted">All clear! No available food found nearby at this moment.</h4>
+                        <p class="text-secondary mb-0">Our AI radar is actively scanning for new donations. Check back shortly!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Requests Tab -->
+        <div class="tab-pane fade" id="requests" role="tabpanel" aria-labelledby="requests-tab">
+            <div class="glass-card p-4 rounded-4 shadow-sm border-0">
+                <h5 class="fw-bold mb-4 text-success"><i class="fa-solid fa-route"></i> Active Operational Logistics</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle custom-req-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Operational Detail</th>
+                                <th>Supplier (Donor)</th>
+                                <th>Current Status</th>
+                                <th>Timestamp</th>
+                                <th class="text-end">Required Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="req : ${myRequests}">
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold text-dark" th:text="${req.food.foodName}"></span>
+                                        <small class="text-muted"><i class="fa-solid fa-box-open"></i> [[${req.food.quantity}]]</small>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-secondary text-white rounded-pill px-3 py-2 fw-normal"><i class="fa-regular fa-building"></i> [[${req.food.donor.name}]]</span></td>
+                                <td>
+                                    <!-- Dynamic Badge Rendering based on Status -->
+                                    <span class="badge rounded-pill px-3 py-2 shadow-sm"
+                                        th:classappend="${req.status.name() == 'ACCEPTED' ? 'bg-success' : (req.status.name() == 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark')}"
+                                        >
+                                        <i class="fa-solid" th:classappend="${req.status.name() == 'ACCEPTED' ? 'fa-check' : (req.status.name() == 'REJECTED' ? 'fa-xmark' : 'fa-hourglass-half')}"></i>
+                                        <span th:text="${req.status.name() == 'PENDING' ? 'WAITING ADMIN APPROVAL' : req.status}"></span>
+                                    </span>
+                                </td>
+                                <td th:text="${#temporals.format(req.acceptedAt != null ? req.acceptedAt : req.food.createdAt, 'MMM dd, yyyy HH:mm')}"></td>
+                                <td class="text-end">
+                                    <div th:if="${req.status.name() == 'PENDING'}">
+                                        <span class="text-muted small fst-italic"><i class="fa-solid fa-lock"></i> Pending system approval</span>
+                                    </div>
+                                    <div th:if="${req.status.name() == 'ACCEPTED'}">
+                                        <!-- Prompt fulfillment: Update food status when received -->
+                                        <form th:action="@{/ngo/request/{id}/complete(id=${req.id})}" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-4 fw-bold action-pulse">
+                                                <i class="fa-solid fa-person-walking-luggage"></i> Mark as Received
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div th:if="${req.status.name() == 'REJECTED'}">
+                                        <span class="text-danger small fw-bold"><i class="fa-solid fa-ban"></i> Declined</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${myRequests.empty}">
+                                <td colspan="5" class="text-center py-5">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/7486/7486774.png" width="80" style="opacity: 0.5; filter: grayscale(100%);" class="mb-3">
+                                    <h5 class="text-muted">No logistics in operation</h5>
+                                    <p class="text-secondary small">Request a food donation from the radar to see it here.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .custom-pills .nav-link { color: #6c757d; border: 1px solid transparent; transition: all 0.3s ease; }
+        .custom-pills .nav-link:hover { color: #198754; background-color: rgba(25, 135, 84, 0.05); }
+        .custom-pills .nav-link.active { background-color: #198754; color: white; border-color: #198754; box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3); }
+        .food-item-card { transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .food-item-card:hover { transform: translateY(-8px); }
+        .req-btn { transition: all 0.2s; }
+        .req-btn:hover { background-color: #146c43; transform: scale(1.02); }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(25, 135, 84, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
+        }
+        .action-pulse { animation: pulse-ring 2s infinite; border-width: 2px; }
+        
+        .custom-req-table th { font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px; border-bottom: 2px solid #e9ecef; }
+        .custom-req-table td { background: transparent !important; padding: 1.2rem 1rem; border-bottom: 1px dashed #dee2e6; }
+        .custom-req-table tr:last-child td { border-bottom: none; }
+    </style>
+</section>
+</html>

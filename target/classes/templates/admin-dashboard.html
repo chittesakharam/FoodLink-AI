@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: layout('Admin Dashboard - FoodLink AI', ~{::section})}">
+<section>
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h2 class="text-success fw-bold"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</h2>
+            <p class="text-muted">Manage users, oversee donations, and approve NGO requests.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-outline-success rounded-pill"><i class="fa-regular fa-clock"></i> <span th:text="${#calendars.format(#calendars.createNow(), 'dd MMM yyyy, HH:mm')}"></span></button>
+        </div>
+    </div>
+    
+    <div th:if="${param.success}" class="alert alert-success border-0 shadow-sm rounded-4 mb-4">
+        <i class="fa-solid fa-circle-check"></i> Action completed successfully!
+    </div>
+
+    <!-- Analytics Cards -->
+    <div class="row mb-5 g-4">
+        <div class="col-md-3">
+            <div class="card glass-card shadow-sm border-0 h-100 feature-card user-card">
+                <div class="card-body py-4 text-center">
+                    <div class="icon-circle bg-primary bg-opacity-10 text-primary mx-auto mb-3">
+                        <i class="fa-solid fa-users fa-2x"></i>
+                    </div>
+                    <h5 class="text-muted mb-1">Total Users</h5>
+                    <h2 class="display-6 fw-bold text-primary mb-0" th:text="${users.size()}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card glass-card shadow-sm border-0 h-100 feature-card donation-card">
+                <div class="card-body py-4 text-center">
+                    <div class="icon-circle bg-success bg-opacity-10 text-success mx-auto mb-3">
+                        <i class="fa-solid fa-box-open fa-2x"></i>
+                    </div>
+                    <h5 class="text-muted mb-1">Donations</h5>
+                    <h2 class="display-6 fw-bold text-success mb-0" th:text="${donations.size()}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card glass-card shadow-sm border-0 h-100 feature-card ngo-card">
+                <div class="card-body py-4 text-center">
+                    <div class="icon-circle bg-warning bg-opacity-10 text-warning mx-auto mb-3">
+                        <i class="fa-solid fa-hand-holding-heart fa-2x"></i>
+                    </div>
+                    <h5 class="text-muted mb-1">Active NGOs</h5>
+                    <h2 class="display-6 fw-bold text-warning mb-0" th:text="${users.?[role.name() == 'NGO'].size()}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card glass-card shadow-sm border-0 h-100 feature-card request-card" style="border-left: 4px solid #dc3545 !important;">
+                <div class="card-body py-4 text-center">
+                    <div class="icon-circle bg-danger bg-opacity-10 text-danger mx-auto mb-3">
+                        <i class="fa-solid fa-clipboard-list fa-2x"></i>
+                    </div>
+                    <h5 class="text-muted mb-1">Pending Requests</h5>
+                    <h2 class="display-6 fw-bold text-danger mb-0" th:text="${pendingRequests.size()}">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PENDING REQUESTS ACTION CENTER -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card glass-card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold mb-0 text-danger"><i class="fa-solid fa-bell"></i> Action Required: Pending Food Requests</h4>
+                    <span class="badge bg-danger rounded-pill px-3 py-2" th:text="${pendingRequests.size()} + ' Pending'"></span>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 custom-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Food Item</th>
+                                    <th>Donor</th>
+                                    <th>NGO Requesting</th>
+                                    <th>Date Requested</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="req : ${pendingRequests}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="icon-circle-sm bg-success bg-opacity-10 text-success me-3">
+                                                <i class="fa-solid fa-utensils"></i>
+                                            </div>
+                                            <span class="fw-bold" th:text="${req.food.foodName}"></span>
+                                        </div>
+                                    </td>
+                                    <td th:text="${req.food.donor.name}"></td>
+                                    <td><span class="badge bg-info text-dark border"><i class="fa-solid fa-building-ngo"></i> [[${req.ngo.name}]]</span></td>
+                                    <td th:text="${#temporals.format(req.food.createdAt, 'MMM dd, yyyy')}"></td>
+                                    <td class="text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <form th:action="@{/admin/request/{id}/accept(id=${req.id})}" method="post">
+                                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm"><i class="fa-solid fa-check"></i> Approve</button>
+                                            </form>
+                                            <form th:action="@{/admin/request/{id}/reject(id=${req.id})}" method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 shadow-sm"><i class="fa-solid fa-xmark"></i> Reject</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${pendingRequests.empty}">
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="fa-regular fa-face-smile-beam fa-3x mb-3 text-success opacity-50"></i>
+                                        <h5>All caught up!</h5>
+                                        <p class="mb-0">There are no pending NGO requests to approve right now.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mb-5 g-4">
+        <div class="col-md-6">
+            <div class="card glass-card h-100 border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-4 text-secondary">User Demographics</h5>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="userChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card glass-card h-100 border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-4 text-secondary">Donation Status Overview</h5>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="donationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Tables -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div class="card glass-card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title fw-bold mb-4 text-secondary">System Users Directory</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle custom-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User Profile</th>
+                                    <th>Email Address</th>
+                                    <th>System Role</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="u : ${users}">
+                                    <td class="text-muted">#[[${u.id}]]</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle bg-secondary text-white me-3" th:text="${#strings.substring(u.name, 0, 1)}"></div>
+                                            <span class="fw-bold" th:text="${u.name}"></span>
+                                        </div>
+                                    </td>
+                                    <td th:text="${u.email}"></td>
+                                    <td>
+                                        <span class="badge rounded-pill" 
+                                              th:classappend="${u.role.name() == 'ADMIN' ? 'bg-danger' : (u.role.name() == 'DONOR' ? 'bg-primary' : 'bg-warning text-dark')}"
+                                              th:text="${u.role}"></span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .icon-circle { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .icon-circle-sm { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .avatar-circle { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; text-transform: uppercase; }
+        .feature-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+        .custom-table th { border-top: none; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; color: #6c757d; }
+        .custom-table td { padding: 1rem 0.75rem; vertical-align: middle; }
+    </style>
+
+    <!-- Chart.js Setup -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        // Use discreet metrics to prevent Jackson cyclic serialization loops from recursive object relationships
+        let adminCount = /*[[${adminCount}]]*/ 0;
+        let donorCount = /*[[${donorCount}]]*/ 0;
+        let ngoCount = /*[[${ngoCount}]]*/ 0;
+
+        const ctxUser = document.getElementById('userChart').getContext('2d');
+        new Chart(ctxUser, {
+            type: 'doughnut',
+            data: {
+                labels: ['Admins', 'Donors', 'NGOs'],
+                datasets: [{
+                    data: [adminCount, donorCount, ngoCount],
+                    backgroundColor: ['#dc3545', '#0d6efd', '#ffc107'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                cutout: '70%'
+            }
+        });
+
+        let availableCount = /*[[${availableCount}]]*/ 0;
+        let acceptedCount = /*[[${acceptedCount}]]*/ 0;
+        let completedCount = /*[[${completedCount}]]*/ 0;
+
+        const ctxDonation = document.getElementById('donationChart').getContext('2d');
+        new Chart(ctxDonation, {
+            type: 'bar',
+            data: {
+                labels: ['Available', 'Accepted', 'Completed/Received'],
+                datasets: [{
+                    label: 'Donation Packages',
+                    data: [availableCount, acceptedCount, completedCount],
+                    backgroundColor: ['#198754', '#0dcaf0', '#6c757d'],
+                    borderRadius: 6
+                }]
+            },
+            options: { 
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { 
+                    y: { beginAtZero: true, grid: { borderDash: [2, 4], color: '#e9ecef' } },
+                    x: { grid: { display: false } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+        /*]]>*/
+    </script>
+</section>
+</html>
